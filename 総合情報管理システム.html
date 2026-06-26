@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>総合情報管理システム（社員専用）</title>
+<style>
+  :root{ --navy:#1b2a4a; --accent:#3a6ea5; --realestate:#2a8a4a; --bg:#f4f6f9; --line:#dfe3ea; --text:#1f2937; }
+  *{box-sizing:border-box;}
+  body{font-family:"Hiragino Sans","Yu Gothic",sans-serif;margin:0;background:var(--bg);color:var(--text);}
+
+  #loginScreen{ height:100vh;display:flex;align-items:center;justify-content:center; background:linear-gradient(135deg,var(--navy),#2d4373); }
+  .loginBox{ background:#fff;padding:40px 36px;border-radius:12px;width:320px; box-shadow:0 12px 30px rgba(0,0,0,.25); }
+  .loginBox h1{font-size:18px;margin:0 0 4px;color:var(--navy);}
+  .loginBox p{font-size:12px;color:#666;margin:0 0 24px;}
+  .loginBox label{font-size:12px;color:#555;display:block;margin-bottom:4px;}
+  .loginBox input{ width:100%;padding:10px;margin-bottom:14px;border:1px solid var(--line); border-radius:6px;font-size:14px; }
+  .loginBox button{ width:100%;padding:11px;background:var(--accent);color:#fff;border:none; border-radius:6px;font-size:14px;font-weight:bold;cursor:pointer; }
+  .loginBox button:hover{background:#2f5a87;}
+  #loginError{color:#c0392b;font-size:12px;height:16px;margin-bottom:8px;}
+
+  #mainScreen{display:none;min-height:100vh;}
+  header{ background:var(--navy);color:#fff;padding:14px 24px;display:flex; justify-content:space-between;align-items:center; }
+  header h1{font-size:16px;margin:0;}
+  header button{ background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff; padding:6px 14px;border-radius:6px;cursor:pointer;font-size:12px; }
+  header button:hover{background:rgba(255,255,255,.15);}
+
+  .layout{display:flex;max-width:1400px;margin:0 auto;}
+  nav{width:220px;background:#fff;border-right:1px solid var(--line);min-height:calc(100vh - 53px);padding-bottom:20px;}
+  nav .navGroupLabel{padding:16px 18px 4px;font-size:11px;color:#777;font-weight:bold;text-transform:uppercase;letter-spacing:1px;}
+  nav button.whBtn{ display:block;width:100%;text-align:left;padding:11px 18px;border:none; background:none;font-size:13px;cursor:pointer;border-bottom:1px solid #f9fafb;color:var(--text); }
+  nav button.whBtn:hover{background:#eef2f8;}
+  nav button.whBtn.active{background:var(--accent);color:#fff;font-weight:bold;}
+  nav button.whBtn.active.re-active{background:var(--realestate);color:#fff;font-weight:bold;}
+
+  main{flex:1;padding:28px 32px;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;margin-bottom:20px;}
+  .card h2{margin-top:0;color:var(--navy);font-size:17px;border-bottom:2px solid var(--accent);padding-bottom:10px;}
+  .card h2.re-h2{border-bottom:2px solid var(--realestate);}
+  
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px;}
+  table td,table th{padding:9px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle;}
+  table th{width:170px;color:#555;background:#fafbfc;font-weight:normal;border-right:1px solid #eee;}
+  .empty{color:#999;font-size:13px;padding:10px 0;}
+  
+  input[type=text],input[type=number],input[type=date],select{padding:6px 8px;border:1px solid #ccc;border-radius:4px;font-size:13px;}
+  .editedAt{font-size:11px;color:#888;margin-top:8px;}
+  
+  .saveBtn{background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;}
+  .saveBtn:hover{background:#2f5a87;}
+  .re-btn{background:var(--realestate);}
+  .re-btn:hover{background:#1e6535;}
+  
+  .saveMsg{font-size:12px;color:#2a8a4a;margin-left:10px;font-weight:bold;}
+  .delBtn{background:#c0392b;color:#fff;border:none;padding:5px 10px;border-radius:4px;cursor:pointer;font-size:12px;}
+  .addBtn{background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;}
+  .addBtn.re-btn{background:var(--realestate);}
+
+  svg{display:block;margin:0 auto;}
+  .axisLabel{font-size:12px;fill:#555;}
+  .gridline{stroke:#e6e9ee;stroke-width:1;}
+
+  /* ===== スマホ対応 ===== */
+  @media (max-width: 768px){
+    header{padding:12px 14px;flex-wrap:wrap;gap:8px;}
+    header h1{font-size:14px;}
+    .layout{display:block;max-width:100%;}
+    nav{width:100%;min-height:auto;border-right:none;border-bottom:1px solid var(--line);
+        display:flex;overflow-x:auto;white-space:nowrap;padding:6px 0;}
+    nav .navGroupLabel{display:none;}
+    nav button.whBtn{display:inline-block;width:auto;flex:0 0 auto;border-bottom:none;
+        border-right:1px solid #f0f2f5;padding:10px 14px;font-size:12px;}
+    main{padding:14px 12px;}
+    .card{padding:14px;margin-bottom:14px;}
+    .card h2{font-size:15px;}
+    table{display:block;overflow-x:auto;white-space:nowrap;}
+    table th, table td{padding:7px 6px;font-size:12px;}
+    table th{width:auto;}
+    input[type=text],input[type=number],input[type=date],select{font-size:13px;max-width:100%;}
+    .loginBox{width:88%;padding:30px 22px;}
+    svg{max-width:100%;height:auto;}
+  }
+  @media (max-width: 480px){
+    header h1{font-size:12px;}
+    .card h2{font-size:14px;}
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="loginBox">
+    <h1>総合情報管理システム</h1>
+    <p>社員専用ページです。ID・パスワードを入力してください。</p>
+    <div id="loginError"></div>
+    <label for="idInput">社員ID</label>
+    <input type="text" id="idInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="pwInput">パスワード</label>
+    <input type="password" id="pwInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button onclick="tryLogin()">ログイン</button>
+  </div>
+</div>
+
+<div id="mainScreen">
+  <header>
+    <h1>田渕倉庫株式会社 総合情報管理システム <span style="font-size:10px;font-weight:normal;opacity:.7;">build 2026-06-23</span></h1>
+    <button onclick="logout()">ログアウト</button>
+  </header>
+  <div class="layout">
+    <nav id="warehouseNav"></nav>
+    <main id="content"></main>
+  </div>
+</div>
+
+<script>
+window.addEventListener('error', function(e){
+  showDebugError('JSエラー: ' + e.message + ' (' + (e.filename||'') + ':' + e.lineno + ')');
+});
+window.addEventListener('unhandledrejection', function(e){
+  showDebugError('Promiseエラー: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+});
+function showDebugError(msg){
+  let box = document.getElementById('debugErrorBox');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'debugErrorBox';
+    box.style.position = 'fixed';
+    box.style.bottom = '0';
+    box.style.left = '0';
+    box.style.right = '0';
+    box.style.background = '#c0392b';
+    box.style.color = '#fff';
+    box.style.fontSize = '12px';
+    box.style.padding = '10px';
+    box.style.zIndex = '99999';
+    box.style.maxHeight = '40vh';
+    box.style.overflowY = 'auto';
+    document.body.appendChild(box);
+  }
+  const line = document.createElement('div');
+  line.style.marginBottom = '6px';
+  line.textContent = msg;
+  box.appendChild(line);
+}
+</script>
+<script>
+/* ===================== Firebase Realtime Database 連携（複数端末リアルタイム共有） ===================== */
+const FIREBASE_DB_URL = "https://tabuchisouko-efc4e-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+function toFirebaseKey(str){
+  // Firebase keys cannot contain . # $ [ ] / or control chars -> base64url-encode safely
+  const b64 = btoa(unescape(encodeURIComponent(str)));
+  return b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+
+function lsKey(key, shared){ return 'whapp_' + (shared ? 'shared_' : 'priv_') + key; }
+const localFallback = {
+  get: async function(key, shared){
+    const val = localStorage.getItem(lsKey(key, shared));
+    if(val === null) throw new Error('not found (local)');
+    return { value: val };
+  },
+  set: async function(key, value, shared){
+    localStorage.setItem(lsKey(key, shared), value);
+    return { key, value, shared };
+  }
+};
+
+const firebaseStorage = {
+  get: async function(key, shared){
+    const url = `${FIREBASE_DB_URL}/${shared?'shared':'priv'}/${toFirebaseKey(key)}.json`;
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('Firebase get failed: ' + res.status);
+    const data = await res.json();
+    if(data === null || data === undefined) throw new Error('not found (firebase)');
+    return { value: data, key, shared };
+  },
+  set: async function(key, value, shared){
+    const url = `${FIREBASE_DB_URL}/${shared?'shared':'priv'}/${toFirebaseKey(key)}.json`;
+    const res = await fetch(url, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(value) });
+    if(!res.ok) throw new Error('Firebase set failed: ' + res.status);
+    return { key, value, shared };
+  }
+};
+
+window.storage = {
+  get: async function(key, shared){
+    try{
+      return await firebaseStorage.get(key, shared);
+    }catch(e){
+      try{ return await localFallback.get(key, shared); }
+      catch(e2){ throw e; }
+    }
+  },
+  set: async function(key, value, shared){
+    try{
+      const result = await firebaseStorage.set(key, value, shared);
+      if(shared){
+        fetch(`${FIREBASE_DB_URL}/shared/_meta_lastUpdated.json`, {
+          method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(Date.now())
+        }).catch(()=>{});
+      }
+      localFallback.set(key, value, shared).catch(()=>{}); // keep a local copy too, best-effort
+      return result;
+    }catch(e){
+      showDebugError('オンライン共有保存に失敗したため、端末内のみに保存しました: ' + key + ' (' + e.message + ')');
+      return await localFallback.set(key, value, shared);
+    }
+  }
+};
+
+/* ----- 他の端末からの更新をリアルタイムで反映する仕組み ----- */
+let currentRefresh = null; // 今表示している画面を再描画する関数（各select系関数の先頭でセットされる）
+let firebaseLiveReady = false;
+function isUserTyping(){
+  const el = document.activeElement;
+  if(!el) return false;
+  const tag = el.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+}
+function showUpdateToast(){
+  let toast = document.getElementById('updateToast');
+  if(!toast){
+    toast = document.createElement('div');
+    toast.id = 'updateToast';
+    toast.style.position = 'fixed';
+    toast.style.bottom = '16px';
+    toast.style.left = '50%';
+    toast.style.transform = 'translateX(-50%)';
+    toast.style.background = 'var(--navy)';
+    toast.style.color = '#fff';
+    toast.style.padding = '10px 18px';
+    toast.style.borderRadius = '20px';
+    toast.style.fontSize = '13px';
+    toast.style.cursor = 'pointer';
+    toast.style.zIndex = '9998';
+    toast.style.boxShadow = '0 4px 12px rgba(0,0,0,.3)';
+    toast.textContent = '🔄 他の端末で更新がありました（タップで反映）';
+    toast.onclick = function(){
+      toast.remove();
+      if(currentRefresh) currentRefresh();
+    };
+    document.body.appendChild(toast);
+  }
+}
+let refreshDebounce = null;
+function handleRemoteChange(){
+  clearTimeout(refreshDebounce);
+  refreshDebounce = setTimeout(()=>{
+    if(!currentRefresh) return;
+    if(isUserTyping()){
+      showUpdateToast();
+    } else {
+      currentRefresh();
+    }
+  }, 500);
+}
+let lastSeenUpdateTs = null;
+async function pollForRemoteChanges(){
+  try{
+    const res = await fetch(`${FIREBASE_DB_URL}/shared/_meta_lastUpdated.json`);
+    if(!res.ok) return;
+    const ts = await res.json();
+    if(ts === null) return;
+    if(lastSeenUpdateTs === null){
+      lastSeenUpdateTs = ts; // 初回は基準値として記録するだけ
+      return;
+    }
+    if(ts !== lastSeenUpdateTs){
+      lastSeenUpdateTs = ts;
+      handleRemoteChange();
+    }
+  }catch(e){ /* オフライン時などは静かに無視 */ }
+}
+function connectFirebaseLive(){
+  pollForRemoteChanges();
+  setInterval(pollForRemoteChanges, 5000);
+}
+connectFirebaseLive();
+
+/* ===================== 認証設定 ===================== */
+const VALID_ID = "Tabuchi";
+const VALID_PW = "souko";
+
+async function tryLogin(){
+  const id = document.getElementById('idInput').value.trim();
+  const pw = document.getElementById('pwInput').value.trim();
+  if(id.toLowerCase() === VALID_ID.toLowerCase() && pw === VALID_PW){
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainScreen').style.display = 'block';
+    await renderNav();
+    selectWarehouse('中央倉庫');
+  } else {
+    document.getElementById('loginError').textContent = 'IDまたはパスワードが正しくありません。';
+  }
+}
+document.getElementById('pwInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryLogin(); });
+
+function logout(){
+  document.getElementById('mainScreen').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('idInput').value='';
+  document.getElementById('pwInput').value='';
+  document.getElementById('loginError').textContent='';
+}
+
+/* ===================== マスターデータ定義 ===================== */
+const warehouses = {
+  "中央倉庫": {
+    hasData: true,
+    overview: { kaisu: "5階", kenchiku: "1991年5月15日", kouzou: "鉄骨・鉄筋コンクリート造一部鉄骨造 5階建（耐火建築物）", menseki: "6,649 ㎡", shubetsu: "一類倉庫：第1類～第5類物品（化学薬品）", yukajuu: "1.5", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "2基（積載荷重: 1.5t、搬送能力: 60個/h、1階〜5階直通）", elevator: "1基（荷物用エレベーター 積載荷重: 3.0t）" },
+    berth: { capacity: "高床式 4台同時接車可能（40ftコンテナ対応）", shutter: "オーバースライダー式電動シャッター、ドックシェルター完備" },
+    floors: [
+      {floor:"1階", area:1423, eaveHeight:8.1,  tenant:"丸全昭和運輸", tanka:"", contact:"", note:"一部駐車場", keiyakuTsubo:""},
+      {floor:"2階", area:321,  eaveHeight:7.5,  tenant:"",            tanka:"", contact:"", note:"事務所", keiyakuTsubo:""},
+      {floor:"3階", area:1742, eaveHeight:null, tenant:"カーポートマルゼン", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"4階", area:1742, eaveHeight:7.2,  tenant:"カーポートマルゼン", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"5階", area:1742, eaveHeight:6.53, tenant:"カーポートマルゼン", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "NO,1倉庫": {
+    hasData: true,
+    overview: { kaisu: "3階", kenchiku: "1973年（昭和48年）建設", kouzou: "鉄筋コンクリート造 3階建", menseki: "15,400 ㎡（4,600坪）", shubetsu: "一類倉庫", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"2階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"3階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "NO,2倉庫": {
+    hasData: true,
+    overview: { kaisu: "4階", kenchiku: "1976年（昭和51年）建設", kouzou: "鉄骨・鉄筋コンクリート造 4階建", menseki: "6,600 ㎡（2,000坪）", shubetsu: "一類倉庫", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"2階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"3階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"4階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "第三倉庫": {
+    hasData: true,
+    overview: { kaisu: "4階", kenchiku: "", kouzou: "鉄筋コンクリート造 4階建", menseki: "7,000 ㎡（2,200坪）", shubetsu: "一類倉庫", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"2階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"3階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"4階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "中倉庫": {
+    hasData: true,
+    overview: { kaisu: "3階", kenchiku: "", kouzou: "鉄骨・鉄筋コンクリート造 3階建", menseki: "8,300 ㎡（2,500坪）", shubetsu: "一類倉庫", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"2階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+      {floor:"3階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "東倉庫": {
+    hasData: true,
+    overview: { kaisu: "", kenchiku: "", kouzou: "", menseki: "", shubetsu: "", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "南倉庫": {
+    hasData: true,
+    overview: { kaisu: "", kenchiku: "", kouzou: "", menseki: "", shubetsu: "", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "平林倉庫": {
+    hasData: true,
+    overview: { kaisu: "", kenchiku: "", kouzou: "", menseki: "", shubetsu: "", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "D-2": {
+    hasData: true,
+    overview: { kaisu: "", kenchiku: "", kouzou: "", menseki: "", shubetsu: "市営上屋", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "D-3": {
+    hasData: true,
+    overview: { kaisu: "", kenchiku: "", kouzou: "", menseki: "", shubetsu: "市営上屋", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+  "E-1": {
+    hasData: true,
+    overview: { kaisu: "", kenchiku: "", kouzou: "", menseki: "", shubetsu: "", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [
+      {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""},
+    ]
+  },
+};
+const warehouseOrder = ["中央倉庫","NO,1倉庫","NO,2倉庫","第三倉庫","中倉庫","東倉庫","南倉庫","平林倉庫","D-2","D-3","E-1"];
+
+// 不動産部門の初期対象物件一覧（田渕倉庫　管理物件一覧 20260622 より）
+const realEstates = {
+  "小舟町ビル": { hasData: true, overview: { code: "RE-001", type: "事務所", address: "東京都中央区日本橋小舟町１５番１０号", kaisu: "地上6階／地下1階", structure: "鉄骨鉄筋コンクリート造（SRC造）", area: "建床面積 1,922.44㎡／581.54坪", completed: "1992年08月（新耐震基準）", note: "1階駐車場あり" } },
+  "田渕本町ビル　本館": { hasData: true, overview: { code: "RE-002", type: "店舗・事務所", address: "大阪市西区靱本町１丁目６番１４号", kaisu: "地上10階建", structure: "鉄骨造陸屋根", area: "延床面積 869.18㎡／262.93坪", completed: "1989年（平成元年）10月20日", note: "" } },
+  "田渕本町ビル　別館": { hasData: true, overview: { code: "RE-003", type: "店舗・事務所", address: "大阪市西区靱本町１丁目６番１４号", kaisu: "地上2階建", structure: "鉄骨造亜鉛メッキ鋼板葺", area: "延床面積 288.07㎡／87.14坪", completed: "2001年（平成13年）11月28日", note: "2階　71.05㎡／21.49坪" } },
+  "門真ひえ島倉庫": { hasData: true, overview: { code: "RE-004", type: "倉庫", address: "大阪府門真市稗島２２３", kaisu: "地上4階建", structure: "鉄骨造亜鉛メッキ鋼板葺", area: "延床面積 5,078.39㎡／1,536.22坪", completed: "1992年（平成4年）11月16日", note: "敷地面積　3,961.56㎡／1,198.37坪" } },
+  "グローバルケア高石": { hasData: true, overview: { code: "RE-005", type: "老人ホーム", address: "大阪府高石市千代２丁目１１番１９号", kaisu: "地上3階建", structure: "鉄骨造陸屋根", area: "延床面積 790.8㎡／239.22坪", completed: "2018年（平成30年）10月17日", note: "" } },
+  "京都三条": { hasData: true, overview: { code: "RE-006", type: "店舗", address: "京都府京都市東山区三条通大橋東二町目８２", kaisu: "地上2階建", structure: "木造瓦葺", area: "延床面積 76.39㎡／23.11坪", completed: "1998年（平成10年）不詳", note: "" } },
+  "TK　TORIKAI01": { hasData: true, overview: { code: "RE-007", type: "店舗", address: "大阪府摂津市鳥飼野々１丁目30-6", kaisu: "地上2階建", structure: "鉄骨造亜鉛メッキ鋼板ぶき", area: "延床面積 202.52㎡／61.26坪", completed: "1989年（平成10年）4月13日", note: "" } },
+  "ワコーレヴィータ塚本1丁目": { hasData: true, overview: { code: "RE-008", type: "レジデンス", address: "大阪市淀川区塚本1丁目15番15号", kaisu: "地上3階建", structure: "鉄骨造合金メッキ鋼板ぶき", area: "延床面積 256㎡／77.44坪", completed: "2020年10月9日", note: "" } },
+  "田渕南船場ビル": { hasData: true, overview: { code: "RE-009", type: "店舗・事務所", address: "大阪市中央区南船場２丁目３番１１号", kaisu: "地上11階建", structure: "鉄骨造", area: "延床面積 2,204.05㎡／666.72坪", completed: "2022年（令和4年）5月", note: "" } },
+  "ハイツ渡辺Ⅰ": { hasData: true, overview: { code: "RE-010", type: "レジデンス", address: "大阪市港区市岡１丁目２５番７号", kaisu: "地上5階建", structure: "鉄骨造スレート葺", area: "延床面積 161.37㎡／48.81坪", completed: "1992年（平成4年）9月18日", note: "定額水道代　2,000円/月、1階　事務所倉庫" } },
+  "ハイツ渡辺Ⅱ": { hasData: true, overview: { code: "RE-011", type: "レジデンス", address: "大阪市港区南市岡３丁目２番６号", kaisu: "地上7階建", structure: "鉄骨造陸屋根", area: "延床面積 685.55㎡／207.38坪", completed: "1995年（平成7年）3月16日", note: "定額水道代　2,000円/月、1階　駐車場" } },
+  "ハイツ渡辺Ⅲ": { hasData: true, overview: { code: "RE-012", type: "レジデンス", address: "大阪市港区南市岡３丁目２番６号", kaisu: "地上4階建", structure: "鉄骨造陸屋根", area: "延床面積 259.86㎡／78.6坪", completed: "1979年（昭和54年）12月10日", note: "定額水道代　2,000円/月" } },
+  "谷町六丁目店舗": { hasData: true, overview: { code: "RE-013", type: "店舗", address: "大阪市中央区谷町６丁目１５番２０号", kaisu: "地上2階建", structure: "木造瓦葺", area: "延床面積 53.87㎡／16.3坪", completed: "不詳", note: "2020年5月　リノベーション済み" } }
+};
+const realEstateOrder = ["小舟町ビル", "田渕本町ビル　本館", "田渕本町ビル　別館", "門真ひえ島倉庫", "グローバルケア高石", "京都三条", "TK　TORIKAI01", "ワコーレヴィータ塚本1丁目", "田渕南船場ビル", "ハイツ渡辺Ⅰ", "ハイツ渡辺Ⅱ", "ハイツ渡辺Ⅲ", "谷町六丁目店舗"];
+
+const overviewLabels = { kaisu:"階数", kenchiku:"建築年月日", kouzou:"構造", menseki:"面積（㎡）合計", shubetsu:"倉庫の種別及び保管物品の種類", yukajuu:"床荷重(t/㎡)", tantousha:"倉庫担当者", kanrishunin:"倉庫管理主任者" };
+const emptyOverviewFields = ["kaisu","kouzou","menseki","soutsubo","tsuboTanka","tenant","keiyakuTsubo","chinryo","yukouNaikou","yukajuu","access","status","contact","tantousha","kanrishunin","biko"];
+const emptyFieldLabels = { kaisu:"階数", kouzou:"構造", menseki:"面積（㎡）", soutsubo:"総坪数", tsuboTanka:"坪単価", tenant:"荷主名", keiyakuTsubo:"契約坪数", chinryo:"月額合計賃料", yukouNaikou:"有効内高(m)", yukajuu:"床荷重(t/㎡)", access:"アクセス・設備", status:"契約ステータス", contact:"荷主連絡先", tantousha:"倉庫担当者", kanrishunin:"倉庫管理主任者", biko:"備考" };
+
+const reLabels = { code: "物件コード", type: "物件種別", address: "所在地（住所）", kaisu: "階数・規模", structure: "構造", area: "総延床面積", completed: "竣工年月", note: "備考・特記事項" };
+
+/* ===================== ナビゲーション構築 ===================== */
+async function loadCustomLists(){
+  try{
+    const r1 = await window.storage.get('warehouse_extra_list', true);
+    if(r1 && r1.value){
+      const extra = JSON.parse(r1.value);
+      extra.forEach(n=>{ if(!warehouseOrder.includes(n)) warehouseOrder.push(n); if(!warehouses[n]) warehouses[n] = makeBlankWarehouse(); });
+    }
+  }catch(e){}
+  try{
+    const r2 = await window.storage.get('realestate_extra_list', true);
+    if(r2 && r2.value){
+      const extra = JSON.parse(r2.value);
+      extra.forEach(n=>{ if(!realEstateOrder.includes(n)) realEstateOrder.push(n); if(!realEstates[n]) realEstates[n] = {hasData:false}; });
+    }
+  }catch(e){}
+}
+function makeBlankWarehouse(){
+  return {
+    hasData: true,
+    overview: { kaisu: "", kenchiku: "", kouzou: "", menseki: "", shubetsu: "", yukajuu: "", tantousha: "", kanrishunin: "" },
+    handlingFacilities: { omniLifter: "", elevator: "" },
+    berth: { capacity: "", shutter: "" },
+    floors: [ {floor:"1階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""} ]
+  };
+}
+async function addNewWarehouse(){
+  const name = prompt('新しい倉庫名を入力してください（例: 西倉庫）');
+  if(!name || !name.trim()) return;
+  const n = name.trim();
+  if(warehouseOrder.includes(n)){ alert('同名の倉庫が既に存在します。'); return; }
+  warehouseOrder.push(n);
+  warehouses[n] = makeBlankWarehouse();
+  let extra = [];
+  try{ const r = await window.storage.get('warehouse_extra_list', true); if(r && r.value) extra = JSON.parse(r.value); }catch(e){}
+  extra.push(n);
+  await window.storage.set('warehouse_extra_list', JSON.stringify(extra), true);
+  renderNav();
+  selectWarehouse(n);
+}
+async function addNewRealEstate(){
+  const name = prompt('新しい不動産物件名を入力してください（例: 〇〇マンション）');
+  if(!name || !name.trim()) return;
+  const n = name.trim();
+  if(realEstateOrder.includes(n)){ alert('同名の物件が既に存在します。'); return; }
+  realEstateOrder.push(n);
+  realEstates[n] = {hasData:false};
+  let extra = [];
+  try{ const r = await window.storage.get('realestate_extra_list', true); if(r && r.value) extra = JSON.parse(r.value); }catch(e){}
+  extra.push(n);
+  await window.storage.set('realestate_extra_list', JSON.stringify(extra), true);
+  renderNav();
+  selectRealEstate(n);
+}
+async function renderNav(){
+  await loadCustomLists();
+  const nav = document.getElementById('warehouseNav');
+  let html = '<div class="navGroupLabel">■ 倉庫部門</div>';
+  warehouseOrder.forEach(name=>{
+    html += `<button class="whBtn" id="nav-${name}" onclick="selectWarehouse('${name}')">${name}</button>`;
+  });
+  html += `<button class="whBtn" style="color:var(--accent);font-weight:bold;" onclick="addNewWarehouse()">＋ 倉庫を新規追加</button>`;
+
+  html += '<div class="navGroupLabel">■ 不動産部門</div>';
+  realEstateOrder.forEach(name=>{
+    html += `<button class="whBtn" id="nav-RE-${name}" onclick="selectRealEstate('${name}')">${name}</button>`;
+  });
+  html += `<button class="whBtn" style="color:var(--realestate);font-weight:bold;" onclick="addNewRealEstate()">＋ 物件を新規追加</button>`;
+
+  html += '<div class="navGroupLabel">■ 共通管理</div>';
+  html += `<button class="whBtn" id="nav-roster" onclick="selectRoster()">職員・作業員名簿</button>`;
+  html += `<button class="whBtn" id="nav-vendor" onclick="selectVendorRoster()">インフラ業者名簿</button>`;
+  nav.innerHTML = html;
+}
+
+function clearNavActive(){
+  warehouseOrder.forEach(n=>document.getElementById('nav-'+n)?.classList.remove('active', 're-active'));
+  realEstateOrder.forEach(n=>document.getElementById('nav-RE-'+n)?.classList.remove('active', 're-active'));
+  document.getElementById('nav-roster').classList.remove('active', 're-active');
+  document.getElementById('nav-vendor')?.classList.remove('active', 're-active');
+}
+
+function nowStr(){
+  const d = new Date();
+  return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+
+/* ===================== 【倉庫部門】画面・ロジック ===================== */
+async function getEffectiveFloors(name, defaults){
+  try{
+    const result = await window.storage.get('floorinfo:' + name, true);
+    if(result && result.value){
+      const obj = JSON.parse(result.value);
+      if(obj.floors && obj.floors.length) return obj.floors;
+    }
+  }catch(e){}
+  return defaults;
+}
+async function selectWarehouse(name){
+  currentRefresh = () => selectWarehouse(name);
+  clearNavActive();
+  document.getElementById('nav-'+name).classList.add('active');
+  const data = warehouses[name];
+  const content = document.getElementById('content');
+
+  if(!data.hasData){
+    content.innerHTML = `
+      <div class="card">
+        <h2>倉庫部門：${name}</h2>
+        <div class="empty">現在、この倉庫の詳細情報は未登録です。</div>
+        <table id="empTable">
+          ${emptyOverviewFields.map(f=>`<tr><th>${emptyFieldLabels[f]}</th><td><input type="text" class="empInput" data-field="${f}" placeholder="未入力" style="width:280px;"></td></tr>`).join('')}
+        </table>
+        <div style="display:flex;align-items:center;margin-top:12px;">
+          <button class="saveBtn" onclick="saveEmptyInfo('${name}')">保存</button>
+          <span id="empSaveMsg" class="saveMsg"></span>
+        </div>
+        <div class="editedAt" id="empEditedAt"></div>
+      </div>
+      ${repairCardHTML(name)}`;
+    loadEmptyInfo(name);
+    loadRepairHistory(name);
+    return;
+  }
+
+  const ov = data.overview;
+  const omni = data.handlingFacilities?.omniLifter || "";
+  const elv = data.handlingFacilities?.elevator || "";
+  const berthCap = data.berth?.capacity || "";
+  const berthShut = data.berth?.shutter || "";
+  const effFloors = await getEffectiveFloors(name, data.floors);
+
+  content.innerHTML = `
+    <div class="card">
+      <h2>倉庫部門：${name}　倉庫写真</h2>
+      <div id="whPhotoWrap" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;"></div>
+      <input type="file" id="whPhotoInput" accept="image/*" multiple style="font-size:13px;">
+      <button class="addBtn" onclick="addWHPhotos('${name}')" style="margin-left:8px;">写真を追加</button>
+      <span id="whPhotoMsg" class="saveMsg"></span>
+    </div>
+
+    <div class="card">
+      <h2>倉庫部門：${name}　基本情報</h2>
+      <table id="ovTable">
+        ${Object.keys(overviewLabels).map(k=>`<tr><th>${overviewLabels[k]}</th><td><input type="text" class="ovInput" data-field="${k}" style="width:340px;"></td></tr>`).join('')}
+      </table>
+      <div style="display:flex;align-items:center;margin-top:12px;">
+        <button class="saveBtn" onclick="saveOverview('${name}')">基本情報を保存</button>
+        <span id="ovSaveMsg" class="saveMsg"></span>
+      </div>
+      <div class="editedAt" id="ovEditedAt"></div>
+    </div>
+
+    <div class="card">
+      <h2>${name}　荷役設備・バース仕様</h2>
+      <table>
+        <tr><th>オムニリフター仕様</th><td><input type="text" id="omniInput" style="width:500px;" value="${omni}"></td></tr>
+        <tr><th>エレベーター仕様</th><td><input type="text" id="elvInput" style="width:500px;" value="${elv}"></td></tr>
+        <tr><th>コンテナバース（接車能力）</th><td><input type="text" id="berthCapInput" style="width:500px;" value="${berthCap}"></td></tr>
+        <tr><th>バース設備・シャッター</th><td><input type="text" id="berthShutInput" style="width:500px;" value="${berthShut}"></td></tr>
+      </table>
+      <div style="display:flex;align-items:center;margin-top:12px;">
+        <button class="saveBtn" onclick="saveFacilities('${name}')">設備情報を保存</button>
+        <span id="facSaveMsg" class="saveMsg"></span>
+      </div>
+      <div class="editedAt" id="facEditedAt"></div>
+    </div>
+
+    <div class="card">
+      <h2>${name}　階別情報（面積・天井高・荷主状況）</h2>
+      <table>
+        <tr><th>階</th><th>面積（㎡）</th><th>軒高/天井高(m)</th><th>荷主名</th><th>坪単価（円）</th><th>契約坪数</th><th>荷主連絡先</th><th>備考</th></tr>
+        ${effFloors.map((f,i)=>`<tr>
+          <td><input type="text" class="floorInput" data-field="floor" data-idx="${i}" style="width:60px;"></td>
+          <td><input type="number" class="floorInput" data-field="area" data-idx="${i}" style="width:80px;"></td>
+          <td><input type="number" step="0.01" class="floorInput" data-field="eaveHeight" data-idx="${i}" style="width:70px;"></td>
+          <td><input type="text" class="floorInput" data-field="tenant" data-idx="${i}" style="width:140px;"></td>
+          <td><input type="number" class="floorInput" data-field="tanka" data-idx="${i}" style="width:90px;"></td>
+          <td><input type="number" step="0.01" class="floorInput" data-field="keiyakuTsubo" data-idx="${i}" style="width:90px;"></td>
+          <td><input type="text" class="floorInput" data-field="contact" data-idx="${i}" style="width:160px;"></td>
+          <td><input type="text" class="floorInput" data-field="note" data-idx="${i}" style="width:120px;"></td>
+        </tr>`).join('')}
+      </table>
+      <div style="display:flex;align-items:center;margin-top:12px;">
+        <button class="saveBtn" onclick="saveFloorInfo('${name}')">階別情報を保存</button>
+        <span id="floorSaveMsg" class="saveMsg"></span>
+      </div>
+      <div class="editedAt" id="floorEditedAt"></div>
+    </div>
+
+    <div class="card">
+      <h2>${name}　階層別 使用状況（坪数の使用／空き）</h2>
+      <div id="occupancyWrap"></div>
+    </div>
+    ${repairCardHTML(name)}
+  `;
+
+  loadOverview(name, ov);
+  loadWHPhotos(name);
+  loadFloorInfo(name, effFloors);
+  loadRepairHistory(name);
+  loadFacilitiesInfo(name);
+
+  document.querySelectorAll('.floorInput').forEach(inp=>{
+    inp.addEventListener('input', ()=>updateOccupancyLive(effFloors.length));
+  });
+}
+
+/* 倉庫用の各種保存・取得系処理 */
+async function getWHPhotos(name){
+  try{
+    const result = await window.storage.get('wh_photos:' + name, true);
+    if(result && result.value) return JSON.parse(result.value).photos || [];
+  }catch(e){}
+  return [];
+}
+async function loadWHPhotos(name){
+  const wrap = document.getElementById('whPhotoWrap');
+  if(!wrap) return;
+  const photos = await getWHPhotos(name);
+  if(photos.length===0){
+    wrap.innerHTML = '<div class="empty">登録されている写真はありません。</div>';
+    return;
+  }
+  wrap.innerHTML = photos.map((p,i)=>`
+    <div style="position:relative;">
+      <img src="${p}" style="width:160px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line);">
+      <button onclick="deleteWHPhoto('${name}', ${i})" style="position:absolute;top:4px;right:4px;background:#c0392b;color:#fff;border:none;border-radius:4px;font-size:11px;padding:2px 6px;cursor:pointer;">削除</button>
+    </div>`).join('');
+}
+async function addWHPhotos(name){
+  const input = document.getElementById('whPhotoInput');
+  const files = Array.from(input.files || []);
+  if(files.length===0){ alert('写真を選択してください。'); return; }
+  document.getElementById('whPhotoMsg').textContent = 'アップロード中...';
+  try{
+    const newPhotos = await Promise.all(files.map(f=>fileToBase64(f)));
+    const photos = await getWHPhotos(name);
+    photos.push(...newPhotos);
+    await window.storage.set('wh_photos:' + name, JSON.stringify({photos, editedAt:nowStr()}), true);
+    input.value = '';
+    document.getElementById('whPhotoMsg').textContent = '保存しました。';
+    setTimeout(()=>{ document.getElementById('whPhotoMsg').textContent=''; }, 2000);
+    loadWHPhotos(name);
+  }catch(e){
+    document.getElementById('whPhotoMsg').textContent = 'アップロードに失敗しました（容量が大きすぎる可能性があります）。';
+  }
+}
+async function deleteWHPhoto(name, idx){
+  const photos = await getWHPhotos(name);
+  photos.splice(idx,1);
+  await window.storage.set('wh_photos:' + name, JSON.stringify({photos, editedAt:nowStr()}), true);
+  loadWHPhotos(name);
+}
+async function loadOverview(name, defaults){
+  let obj = {...defaults, editedAt:null};
+  try{
+    const result = await window.storage.get('overview:' + name, true);
+    if(result && result.value) obj = JSON.parse(result.value);
+  }catch(e){}
+  document.querySelectorAll('.ovInput').forEach(inp=>{ inp.value = obj[inp.dataset.field] ?? ''; });
+  document.getElementById('ovEditedAt').textContent = obj.editedAt ? ('最終編集: ' + obj.editedAt) : '';
+}
+function toHalfWidthDigits(str){
+  return String(str).replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+}
+function parseFloorCount(str){
+  if(!str) return null;
+  const normalized = toHalfWidthDigits(str);
+  const m = normalized.match(/(\d+)/);
+  return m ? parseInt(m[1], 10) : null;
+}
+async function syncFloorCount(name, n){
+  if(!n || n < 1) return false;
+  let obj = {floors: (warehouses[name].floors || []), editedAt:null};
+  try{
+    const result = await window.storage.get('floorinfo:' + name, true);
+    if(result && result.value) obj = JSON.parse(result.value);
+  }catch(e){}
+  let floors = obj.floors || [];
+  if(floors.length === n) return false;
+  const newFloors = [];
+  for(let i=0;i<n;i++){
+    newFloors.push(floors[i] || {floor:(i+1)+"階", area:null, eaveHeight:null, tenant:"", tanka:"", contact:"", note:"", keiyakuTsubo:""});
+  }
+  await window.storage.set('floorinfo:' + name, JSON.stringify({floors:newFloors, editedAt:nowStr()}), true);
+  return true;
+}
+async function saveOverview(name){
+  showDebugError('saveOverview開始: ' + name);
+  const obj = {};
+  document.querySelectorAll('.ovInput').forEach(inp=>{ obj[inp.dataset.field] = inp.value; });
+  obj.editedAt = nowStr();
+  showDebugError('storage.set呼び出し前: overview:' + name);
+  await window.storage.set('overview:' + name, JSON.stringify(obj), true);
+  showDebugError('storage.set完了');
+
+  const n = parseFloorCount(obj.kaisu);
+  let floorMsg = '';
+  if(n){
+    try{
+      const changed = await syncFloorCount(name, n);
+      if(changed){
+        await selectWarehouse(name);
+        const msgEl = document.getElementById('ovSaveMsg');
+        if(msgEl){ msgEl.textContent = '保存しました。（階別情報を' + n + '階分に更新しました）'; setTimeout(()=>{ msgEl.textContent=''; }, 4000); }
+        return;
+      } else {
+        floorMsg = '（階別情報は既に' + n + '階分あります）';
+      }
+    }catch(e){
+      floorMsg = '（階数同期エラー: ' + e.message + '）';
+    }
+  }
+  document.getElementById('ovSaveMsg').textContent = '保存しました。' + floorMsg;
+  document.getElementById('ovEditedAt').textContent = '最終編集: ' + obj.editedAt;
+  setTimeout(()=>{ document.getElementById('ovSaveMsg').textContent=''; }, 4000);
+}
+async function loadFacilitiesInfo(name) {
+  try {
+    const result = await window.storage.get('facilities:' + name, true);
+    if (result && result.value) {
+      const obj = JSON.parse(result.value);
+      if(obj.omni) document.getElementById('omniInput').value = obj.omni;
+      if(obj.elv) document.getElementById('elvInput').value = obj.elv;
+      if(obj.berthCap) document.getElementById('berthCapInput').value = obj.berthCap;
+      if(obj.berthShut) document.getElementById('berthShutInput').value = obj.berthShut;
+      if(obj.editedAt) document.getElementById('facEditedAt').textContent = '最終編集: ' + obj.editedAt;
+    }
+  } catch(e) {}
+}
+async function saveFacilities(name) {
+  const obj = { omni: document.getElementById('omniInput').value, elv: document.getElementById('elvInput').value, berthCap: document.getElementById('berthCapInput').value, berthShut: document.getElementById('berthShutInput').value, editedAt: nowStr() };
+  await window.storage.set('facilities:' + name, JSON.stringify(obj), true);
+  document.getElementById('facSaveMsg').textContent = '保存しました。';
+  document.getElementById('facEditedAt').textContent = '最終編集: ' + obj.editedAt;
+  setTimeout(()=>{ document.getElementById('facSaveMsg').textContent=''; }, 2500);
+}
+async function loadFloorInfo(name, defaults){
+  let obj = {floors: defaults, editedAt:null};
+  try{
+    const result = await window.storage.get('floorinfo:' + name, true);
+    if(result && result.value) obj = JSON.parse(result.value);
+  }catch(e){}
+  const floors = obj.floors || defaults;
+  floors.forEach((f,i)=>{
+    Object.keys(f).forEach(field=>{
+      const inp = document.querySelector(`.floorInput[data-field="${field}"][data-idx="${i}"]`);
+      if(inp) inp.value = f[field] ?? '';
+    });
+  });
+  document.getElementById('floorEditedAt').textContent = obj.editedAt ? ('最終編集: ' + obj.editedAt) : '';
+  drawOccupancy(floors);
+}
+async function saveFloorInfo(name){
+  const n = document.querySelectorAll('.floorInput[data-field="floor"]').length;
+  const floors = [];
+  for(let i=0;i<n;i++){
+    const row = {};
+    document.querySelectorAll(`.floorInput[data-idx="${i}"]`).forEach(inp=>{
+      const f = inp.dataset.field;
+      row[f] = (f==='area'||f==='eaveHeight'||f==='tanka'||f==='keiyakuTsubo') ? (inp.value===''?null:Number(inp.value)) : inp.value;
+    });
+    floors.push(row);
+  }
+  const editedAt = nowStr();
+  await window.storage.set('floorinfo:' + name, JSON.stringify({floors, editedAt}), true);
+  document.getElementById('floorSaveMsg').textContent = '保存しました。';
+  document.getElementById('floorEditedAt').textContent = '最終編集: ' + editedAt;
+  setTimeout(()=>{ document.getElementById('floorSaveMsg').textContent=''; }, 2500);
+  drawOccupancy(floors);
+}
+async function loadEmptyInfo(name){
+  let obj = {editedAt:null};
+  try{
+    const result = await window.storage.get('emptyinfo:' + name, true);
+    if(result && result.value) obj = JSON.parse(result.value);
+  }catch(e){}
+  document.querySelectorAll('.empInput').forEach(inp=>{ inp.value = obj[inp.dataset.field] ?? ''; });
+  document.getElementById('empEditedAt').textContent = obj.editedAt ? ('最終編集: ' + obj.editedAt) : '';
+}
+async function saveEmptyInfo(name){
+  const obj = {};
+  document.querySelectorAll('.empInput').forEach(inp=>{ obj[inp.dataset.field] = inp.value; });
+  obj.editedAt = nowStr();
+  await window.storage.set('emptyinfo:' + name, JSON.stringify(obj), true);
+  document.getElementById('empSaveMsg').textContent = '保存しました。';
+  document.getElementById('empEditedAt').textContent = '最終編集: ' + obj.editedAt;
+  setTimeout(()=>{ document.getElementById('empSaveMsg').textContent=''; }, 2500);
+}
+
+
+/* ===================== 【不動産部門】画面・ロジック ===================== */
+function selectRealEstate(name){
+  currentRefresh = () => selectRealEstate(name);
+  clearNavActive();
+  document.getElementById('nav-RE-'+name).classList.add('re-active');
+  const data = realEstates[name];
+  const content = document.getElementById('content');
+
+  if(!data.hasData){
+    content.innerHTML = `
+      <div class="card">
+        <h2 class="re-h2">不動産部門：${name}　物件写真</h2>
+        <div id="rePhotoWrap" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;"></div>
+        <input type="file" id="rePhotoInput" accept="image/*" multiple style="font-size:13px;">
+        <button class="addBtn re-btn" onclick="addREPhotos('${name}')" style="margin-left:8px;">写真を追加</button>
+        <span id="rePhotoMsg" class="saveMsg"></span>
+      </div>
+      <div class="card">
+        <h2 class="re-h2">不動産部門：${name}</h2>
+        <div class="empty">現在、この不動産物件の詳細情報は登録されていません。以下から基本マスターを作成できます。</div>
+        <table id="reEmpTable">
+          ${Object.keys(reLabels).map(f=>`<tr><th>${reLabels[f]}</th><td><input type="text" class="reEmpInput" data-field="${f}" placeholder="未入力" style="width:400px;"></td></tr>`).join('')}
+        </table>
+        <div style="display:flex;align-items:center;margin-top:12px;">
+          <button class="saveBtn re-btn" onclick="saveREEmptyInfo('${name}')">基本物件を登録</button>
+          <span id="reEmpSaveMsg" class="saveMsg"></span>
+        </div>
+        <div class="editedAt" id="reEmpEditedAt"></div>
+      </div>
+      ${reRepairCardHTML(name)}`;
+    loadREEmptyInfo(name);
+    loadREPhotos(name);
+    loadRERepairHistory(name);
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="card">
+      <h2 class="re-h2">不動産部門：${name}　物件写真</h2>
+      <div id="rePhotoWrap" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px;"></div>
+      <input type="file" id="rePhotoInput" accept="image/*" multiple style="font-size:13px;">
+      <button class="addBtn re-btn" onclick="addREPhotos('${name}')" style="margin-left:8px;">写真を追加</button>
+      <span id="rePhotoMsg" class="saveMsg"></span>
+    </div>
+
+    <div class="card">
+      <h2 class="re-h2">不動産部門：${name}　物件基本マスタ</h2>
+      <table id="reOvTable">
+        ${Object.keys(reLabels).map(k=>`<tr><th>${reLabels[k]}</th><td><input type="text" class="reOvInput" data-field="${k}" style="width:450px;"></td></tr>`).join('')}
+      </table>
+      <div style="display:flex;align-items:center;margin-top:12px;">
+        <button class="saveBtn re-btn" onclick="saveREOverview('${name}')">基本マスタを保存</button>
+        <span id="reOvSaveMsg" class="saveMsg"></span>
+      </div>
+      <div class="editedAt" id="reOvEditedAt"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="re-h2">${name}　現在の契約者・テナント一覧</h2>
+      <table id="reTenantTable">
+        <tr><th>区画/部屋番号</th><th>契約者・テナント名</th><th>契約面積(坪)</th><th>月額賃料(円)</th><th>契約開始日</th><th>契約終了日</th><th>連絡先/備考</th><th></th></tr>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="reRoom" placeholder="例: 201号室" style="width:90px;">
+        <input type="text" id="reName" placeholder="テナント・個人名" style="width:150px;">
+        <input type="number" step="0.1" id="reArea" placeholder="面積(坪)" style="width:80px;">
+        <input type="number" id="rePrice" placeholder="賃料(月額)" style="width:100px;">
+        <input type="date" id="reStart">
+        <input type="date" id="reEnd">
+        <input type="text" id="reNote" placeholder="備考" style="width:150px;">
+        <button class="addBtn re-btn" onclick="addRETenantItem('${name}')">契約追加</button>
+      </div>
+      <div class="editedAt" id="reTenantEditedAt"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="re-h2">${name}　賃料入金・経費維持費 収支履歴</h2>
+      <table id="reLedgerTable">
+        <tr><th>発生日</th><th>区分</th><th>内訳明細科目</th><th>金額（円）</th><th>対象テナント/区画</th><th>備考</th><th></th></tr>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="date" id="ledgerDate">
+        <select id="ledgerType">
+          <option value="収入(賃料等)">収入(賃料等)</option>
+          <option value="支出(修繕経費)">支出(修繕経費)</option>
+          <option value="支出(公租公課)">支出(公租公課)</option>
+        </select>
+        <input type="text" id="ledgerSubject" placeholder="例: 6月分賃料、エレベーター点検費" style="width:180px;">
+        <input type="number" id="ledgerAmount" placeholder="金額" style="width:110px;">
+        <input type="text" id="ledgerTarget" placeholder="対象区画等" style="width:100px;">
+        <input type="text" id="ledgerNote" placeholder="備考" style="width:130px;">
+        <button class="addBtn re-btn" onclick="addRELedgerItem('${name}')">明細追加</button>
+      </div>
+      <div class="editedAt" id="reLedgerEditedAt"></div>
+    </div>
+    ${reRepairCardHTML(name)}
+  `;
+
+  loadREOverview(name, data.overview);
+  loadREPhotos(name);
+  loadRETenantHistory(name);
+  loadRELedgerHistory(name);
+  loadRERepairHistory(name);
+}
+
+
+/* 不動産用処理ロジック群 */
+async function getREPhotos(name){
+  try{
+    const result = await window.storage.get('re_photos:' + name, true);
+    if(result && result.value) return JSON.parse(result.value).photos || [];
+  }catch(e){}
+  return [];
+}
+async function loadREPhotos(name){
+  const wrap = document.getElementById('rePhotoWrap');
+  if(!wrap) return;
+  const photos = await getREPhotos(name);
+  if(photos.length===0){
+    wrap.innerHTML = '<div class="empty">登録されている写真はありません。</div>';
+    return;
+  }
+  wrap.innerHTML = photos.map((p,i)=>`
+    <div style="position:relative;">
+      <img src="${p}" style="width:160px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line);">
+      <button onclick="deleteREPhoto('${name}', ${i})" style="position:absolute;top:4px;right:4px;background:#c0392b;color:#fff;border:none;border-radius:4px;font-size:11px;padding:2px 6px;cursor:pointer;">削除</button>
+    </div>`).join('');
+}
+function fileToBase64(file){
+  return new Promise((res, rej)=>{
+    const r = new FileReader();
+    r.onload = ()=>res(r.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+async function addREPhotos(name){
+  const input = document.getElementById('rePhotoInput');
+  const files = Array.from(input.files || []);
+  if(files.length===0){ alert('写真を選択してください。'); return; }
+  document.getElementById('rePhotoMsg').textContent = 'アップロード中...';
+  try{
+    const newPhotos = await Promise.all(files.map(f=>fileToBase64(f)));
+    const photos = await getREPhotos(name);
+    photos.push(...newPhotos);
+    await window.storage.set('re_photos:' + name, JSON.stringify({photos, editedAt:nowStr()}), true);
+    input.value = '';
+    document.getElementById('rePhotoMsg').textContent = '保存しました。';
+    setTimeout(()=>{ document.getElementById('rePhotoMsg').textContent=''; }, 2000);
+    loadREPhotos(name);
+  }catch(e){
+    document.getElementById('rePhotoMsg').textContent = 'アップロードに失敗しました（容量が大きすぎる可能性があります）。';
+  }
+}
+async function deleteREPhoto(name, idx){
+  const photos = await getREPhotos(name);
+  photos.splice(idx,1);
+  await window.storage.set('re_photos:' + name, JSON.stringify({photos, editedAt:nowStr()}), true);
+  loadREPhotos(name);
+}
+async function loadREOverview(name, defaults){
+  let obj = {...defaults, editedAt:null};
+  try{
+    const result = await window.storage.get('re_overview:' + name, true);
+    if(result && result.value) obj = JSON.parse(result.value);
+  }catch(e){}
+  const inputs = document.querySelectorAll('.reOvInput');
+  if(inputs.length > 0) {
+    inputs.forEach(inp=>{ inp.value = obj[inp.dataset.field] ?? ''; });
+    document.getElementById('reOvEditedAt').textContent = obj.editedAt ? ('最終編集: ' + obj.editedAt) : '';
+  }
+}
+async function saveREOverview(name){
+  const obj = {};
+  document.querySelectorAll('.reOvInput').forEach(inp=>{ obj[inp.dataset.field] = inp.value; });
+  obj.editedAt = nowStr();
+  await window.storage.set('re_overview:' + name, JSON.stringify(obj), true);
+  document.getElementById('reOvSaveMsg').textContent = '保存しました。';
+  document.getElementById('reOvEditedAt').textContent = '最終編集: ' + obj.editedAt;
+  setTimeout(()=>{ document.getElementById('reOvSaveMsg').textContent=''; }, 2500);
+}
+async function loadREEmptyInfo(name){
+  let obj = {editedAt:null};
+  try{
+    const result = await window.storage.get('re_emptyinfo:' + name, true);
+    if(result && result.value) obj = JSON.parse(result.value);
+  }catch(e){}
+  document.querySelectorAll('.reEmpInput').forEach(inp=>{ inp.value = obj[inp.dataset.field] ?? ''; });
+  document.getElementById('reEmpEditedAt').textContent = obj.editedAt ? ('最終編集: ' + obj.editedAt) : '';
+}
+async function saveREEmptyInfo(name){
+  const obj = {};
+  document.querySelectorAll('.reEmpInput').forEach(inp=>{ obj[inp.dataset.field] = inp.value; });
+  obj.editedAt = nowStr();
+  await window.storage.set('re_emptyinfo:' + name, JSON.stringify(obj), true);
+  realEstates[name].hasData = true; 
+  document.getElementById('reEmpSaveMsg').textContent = '登録完了。再読み込みします...';
+  setTimeout(()=>{ selectRealEstate(name); }, 1200);
+}
+
+/* テナント管理ロジック */
+async function getRETenantItems(name){
+  try{
+    const result = await window.storage.get('re_tenant:' + name, true);
+    if(result && result.value) return JSON.parse(result.value).items || [];
+  }catch(e){}
+  return [];
+}
+async function loadRETenantHistory(name){
+  const items = await getRETenantItems(name);
+  const table = document.getElementById('reTenantTable');
+  table.innerHTML = '<tr><th>区画/部屋番号</th><th>契約者・テナント名</th><th>契約面積(坪)</th><th>月額賃料(円)</th><th>契約開始日</th><th>契約終了日</th><th>連絡先/備考</th><th></th></tr>' +
+    items.map((r,i)=>`<tr>
+      <td>${r.room||'―'}</td><td><b>${r.name}</b></td><td>${r.area?r.area+' 坪':'―'}</td><td>${r.price?Number(r.price).toLocaleString()+' 円':'―'}</td><td>${r.start||'―'}</td><td>${r.end||'―'}</td><td>${r.note||'―'}</td>
+      <td><button class="delBtn" onclick="deleteRETenantItem('${name}', ${i})">解約・削除</button></td>
+    </tr>`).join('');
+  if(items.length===0) table.innerHTML += '<tr><td colspan="8" class="empty">稼働中の契約情報はありません。</td></tr>';
+}
+async function addRETenantItem(name){
+  const room = document.getElementById('reRoom').value.trim();
+  const tname = document.getElementById('reName').value.trim();
+  if(!tname){ alert('契約者名を入力してください。'); return; }
+  const area = document.getElementById('reArea').value;
+  const price = document.getElementById('rePrice').value;
+  const start = document.getElementById('reStart').value;
+  const end = document.getElementById('reEnd').value;
+  const note = document.getElementById('reNote').value.trim();
+
+  const items = await getRETenantItems(name);
+  items.push({room, name:tname, area, price, start, end, note});
+  await window.storage.set('re_tenant:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRETenantHistory(name);
+  document.getElementById('reRoom').value=''; document.getElementById('reName').value=''; document.getElementById('reArea').value=''; document.getElementById('rePrice').value='';
+}
+async function deleteRETenantItem(name, idx){
+  const items = await getRETenantItems(name);
+  items.splice(idx, 1);
+  await window.storage.set('re_tenant:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRETenantHistory(name);
+}
+
+/* 収支管理ロジック */
+async function getRELedgerItems(name){
+  try{
+    const result = await window.storage.get('re_ledger:' + name, true);
+    if(result && result.value) return JSON.parse(result.value).items || [];
+  }catch(e){}
+  return [];
+}
+async function loadRELedgerHistory(name){
+  const items = await getRELedgerItems(name);
+  const table = document.getElementById('reLedgerTable');
+  table.innerHTML = '<tr><th>発生日</th><th>区分</th><th>内訳明細科目</th><th>金額（円）</th><th>対象テナント/区画</th><th>備考</th><th></th></tr>' +
+    items.map((r,i)=>`<tr>
+      <td>${r.date||'―'}</td><td>${r.type}</td><td>${r.subject}</td><td>${r.amount?Number(r.amount).toLocaleString()+' 円':'―'}</td><td>${r.target||'―'}</td><td>${r.note||'―'}</td>
+      <td><button class="delBtn" onclick="deleteRELedgerItem('${name}', ${i})">削除</button></td>
+    </tr>`).join('');
+  if(items.length===0) table.innerHTML += '<tr><td colspan="7" class="empty">収支明細履歴はまだありません。</td></tr>';
+}
+async function addRELedgerItem(name){
+  const date = document.getElementById('ledgerDate').value;
+  const type = document.getElementById('ledgerType').value;
+  const subject = document.getElementById('ledgerSubject').value.trim();
+  if(!subject){ alert('内訳明細科目名を入力してください。'); return; }
+  const amount = document.getElementById('ledgerAmount').value;
+  const target = document.getElementById('ledgerTarget').value.trim();
+  const note = document.getElementById('ledgerNote').value.trim();
+
+  const items = await getRELedgerItems(name);
+  items.push({date, type, subject, amount, target, note});
+  await window.storage.set('re_ledger:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRELedgerHistory(name);
+  document.getElementById('ledgerSubject').value=''; document.getElementById('ledgerAmount').value='';
+}
+async function deleteRELedgerItem(name, idx){
+  const items = await getRELedgerItems(name);
+  items.splice(idx, 1);
+  await window.storage.set('re_ledger:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRELedgerHistory(name);
+}
+
+
+/* ===================== 【共通】修繕履歴ロジック ===================== */
+const defaultRepairs = {
+  "NO,1倉庫": [
+    {date:"1973-01-01", content:"南港第一倉庫　建設", vendor:"戸田・鹿島", note:""},
+    {date:"1997-08-01", content:"南港第一倉庫　大規模修繕（1回目）", vendor:"丸平建設", note:"外壁改修（色調：ベージュ）・屋上防水改修（シート防水）・回廊防水改修（塗膜防水）"},
+    {date:"2004-08-01", content:"南港第一倉庫　塗装替え工事（2回目）", vendor:"丸平建設", note:"外壁塗替え（色調：グレー）・屋上シルバー塗替え"},
+    {date:"2019-07-01", content:"第一倉庫　台風復旧工事", vendor:"中山建設", note:"屋上防水改修（防水シート）"},
+    {date:"2023-08-01", content:"第一倉庫　外壁改修（3回目）", vendor:"中山建設", note:""},
+  ],
+  "NO,2倉庫": [
+    {date:"1976-03-01", content:"南港第二倉庫　建設", vendor:"戸田・鹿島", note:""},
+    {date:"2009-12-01", content:"南港第二倉庫　大規模修繕（1回目）", vendor:"丸平建設", note:"外壁改修（色調：グレー）・屋上防水改修（アスファルト防水）・回廊防水改修（塗膜防水）"},
+    {date:"2019-07-01", content:"第二倉庫　台風復旧工事", vendor:"中山建設", note:"屋上防水改修（防水シート）"},
+  ],
+  "第三倉庫": [
+    {date:"1984-08-01", content:"南港第三倉庫　建設", vendor:"丸平建設", note:""},
+    {date:"2008-07-01", content:"第三倉庫　建替え", vendor:"大林組", note:""},
+    {date:"2021-03-01", content:"第三倉庫　外壁改修工事（1回目）", vendor:"中山建設", note:""},
+  ],
+  "中倉庫": [
+    {date:"1986-01-01", content:"南港南倉庫・中倉庫　建設", vendor:"丸平建設", note:""},
+    {date:"2002-08-01", content:"南港南・中倉庫　大規模修繕（1回目）", vendor:"丸平建設", note:"外壁改修（色調：グレー）・屋根塗装（色調：ブルー）・ベランダ防水改修（塗膜防水）"},
+    {date:"2019-07-01", content:"中倉庫　台風復旧工事", vendor:"中山建設", note:"屋根、外壁樋復旧工事"},
+    {date:"2020-01-01", content:"中倉庫　大規模修繕（2回目）", vendor:"中山建設", note:"外壁改修（色調：グレー）・屋根塗装（色調：ブルー）・ベランダ防水改修（塗膜防水）"},
+  ],
+  "南倉庫": [
+    {date:"1986-01-01", content:"南港南倉庫・中倉庫　建設", vendor:"丸平建設", note:""},
+    {date:"2002-08-01", content:"南港南・中倉庫　大規模修繕（1回目）", vendor:"丸平建設", note:"外壁改修（色調：グレー）・屋根塗装（色調：ブルー）・ベランダ防水改修（塗膜防水）"},
+  ],
+  "東倉庫": [
+    {date:"2002-10-01", content:"東倉庫　建設", vendor:"大林組", note:""},
+    {date:"2018-04-01", content:"東倉庫　外壁改修工事", vendor:"中山建設", note:""},
+    {date:"2019-07-01", content:"東倉庫　台風復旧工事", vendor:"中山建設", note:"南北　軒樋復旧工事"},
+  ],
+  "中央倉庫": [
+    {date:"1991-05-01", content:"南港中央倉庫　建設", vendor:"丸平建設", note:""},
+    {date:"2004-12-01", content:"南港中央倉庫　大規模修繕（2回目）", vendor:"丸平建設", note:"外壁改修（色調：グレー）・屋根塗装（色調：ブルー）・ベランダ防水改修（塗膜防水）"},
+    {date:"2019-07-01", content:"中央倉庫　台風復旧工事", vendor:"中山建設", note:"外壁改修（色調：グレー）"},
+  ],
+  "平林倉庫": [
+    {date:"2014-04-01", content:"平林倉庫　建設", vendor:"フジタ", note:""},
+  ],
+};
+async function exportRepairToExcel(name){
+  if(typeof XLSX === 'undefined'){ alert('Excel出力機能の読み込みに失敗しました。通信環境をご確認のうえ再度お試しください。'); return; }
+  const items = await getRepairItems(name);
+  doExportRepairExcel(name, items);
+}
+function doExportRepairExcel(name, items){
+  const rows = items.map(r=>({
+    '実施日': r.date || '',
+    '修繕内容': r.content || '',
+    '費用（円）': r.cost ? Number(r.cost) : '',
+    '業者': r.vendor || '',
+    '備考': r.note || ''
+  }));
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [{wch:12},{wch:36},{wch:14},{wch:18},{wch:30}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, '修繕履歴');
+  XLSX.writeFile(wb, name + '_修繕履歴.xlsx');
+}
+function repairCardHTML(name){
+  return `
+    <div class="card">
+      <h2>${name}　修繕・工事履歴明細</h2>
+      <label style="font-size:13px;color:#555;display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;">
+        <input type="checkbox" id="repairFilter-${name}" onchange="loadRepairHistory('${name}')"> 10万円以上の修繕のみ表示
+      </label>
+      <table id="repairTable">
+        <tr><th>実施日</th><th>修繕内容</th><th>費用（円）</th><th>業者</th><th>備考</th><th></th></tr>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="date" id="repairDate-${name}">
+        <input type="text" id="repairContent-${name}" placeholder="修繕内容" style="width:200px;">
+        <input type="number" id="repairCost-${name}" placeholder="費用（円）" style="width:120px;">
+        <input type="text" id="repairVendor-${name}" placeholder="業者" style="width:140px;">
+        <input type="text" id="repairNote-${name}" placeholder="備考" style="width:160px;">
+        <button class="addBtn" onclick="addRepairItem('${name}')">追加</button>
+        <button class="addBtn" style="background:#2a8a4a;" onclick="exportRepairToExcel('${name}')">📊 エクセル出力</button>
+      </div>
+      <div class="editedAt" id="repairEditedAt"></div>
+    </div>`;
+}
+async function getRepairItems(name){
+  try{
+    const result = await window.storage.get('repair:' + name, true);
+    if(result && result.value) return JSON.parse(result.value).items || [];
+  }catch(e){}
+  return (defaultRepairs[name] || []).slice();
+}
+async function loadRepairHistory(name){
+  const items = await getRepairItems(name);
+  const indexed = items.map((r,i)=>({...r, _idx:i}));
+  indexed.sort((a,b)=> (a.date||'') < (b.date||'') ? 1 : -1);
+  const filterOn = document.getElementById('repairFilter-'+name)?.checked;
+  const shown = filterOn ? indexed.filter(r => Number(r.cost) >= 100000) : indexed;
+  const table = document.getElementById('repairTable');
+  if(!table) return;
+  table.innerHTML = '<tr><th>実施日</th><th>修繕内容</th><th>費用（円）</th><th>業者</th><th>備考</th><th></th></tr>' +
+    shown.map((r)=>`<tr>
+      <td>${r.date||'―'}</td><td>${r.content}</td><td>${r.cost ? Number(r.cost).toLocaleString()+'円' : '―'}</td><td>${r.vendor||'―'}</td><td>${r.note||'―'}</td>
+      <td><button class="delBtn" onclick="deleteRepairItem('${name}', ${r._idx})">削除</button></td>
+    </tr>`).join('');
+  if(shown.length===0) table.innerHTML += '<tr><td colspan="6" class="empty">' + (filterOn ? '10万円以上の履歴はありません。' : '登録された履歴はありません。') + '</td></tr>';
+}
+async function addRepairItem(name){
+  const date = document.getElementById('repairDate-'+name).value;
+  const content = document.getElementById('repairContent-'+name).value.trim();
+  if(!content){ alert('修繕内容を入力してください。'); return; }
+  const cost = document.getElementById('repairCost-'+name).value;
+  const vendor = document.getElementById('repairVendor-'+name).value.trim();
+  const note = document.getElementById('repairNote-'+name).value.trim();
+  const items = await getRepairItems(name);
+  items.push({date, content, cost, vendor, note});
+  await window.storage.set('repair:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRepairHistory(name);
+}
+async function deleteRepairItem(name, idx){
+  const items = await getRepairItems(name);
+  items.splice(idx,1);
+  await window.storage.set('repair:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRepairHistory(name);
+}
+
+/* ===================== 不動産部門　修繕・工事履歴 ===================== */
+function reRepairCardHTML(name){
+  return `
+    <div class="card">
+      <h2 class="re-h2">${name}　修繕・工事履歴明細</h2>
+      <label style="font-size:13px;color:#555;display:inline-flex;align-items:center;gap:6px;margin-bottom:8px;">
+        <input type="checkbox" id="reRepairFilter-${name}" onchange="loadRERepairHistory('${name}')"> 10万円以上の修繕のみ表示
+      </label>
+      <table id="reRepairTable">
+        <tr><th>実施日</th><th>修繕内容</th><th>費用（円）</th><th>業者</th><th>備考</th><th></th></tr>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="date" id="reRepairDate-${name}">
+        <input type="text" id="reRepairContent-${name}" placeholder="修繕内容" style="width:200px;">
+        <input type="number" id="reRepairCost-${name}" placeholder="費用（円）" style="width:120px;">
+        <input type="text" id="reRepairVendor-${name}" placeholder="業者" style="width:140px;">
+        <input type="text" id="reRepairNote-${name}" placeholder="備考" style="width:160px;">
+        <button class="addBtn re-btn" onclick="addRERepairItem('${name}')">追加</button>
+        <button class="addBtn" style="background:#2a8a4a;" onclick="exportRERepairToExcel('${name}')">📊 エクセル出力</button>
+      </div>
+      <div class="editedAt" id="reRepairEditedAt"></div>
+    </div>`;
+}
+async function getRERepairItems(name){
+  try{
+    const result = await window.storage.get('re_repair:' + name, true);
+    if(result && result.value) return JSON.parse(result.value).items || [];
+  }catch(e){}
+  return [];
+}
+async function loadRERepairHistory(name){
+  const items = await getRERepairItems(name);
+  const indexed = items.map((r,i)=>({...r, _idx:i}));
+  indexed.sort((a,b)=> (a.date||'') < (b.date||'') ? 1 : -1);
+  const filterOn = document.getElementById('reRepairFilter-'+name)?.checked;
+  const shown = filterOn ? indexed.filter(r => Number(r.cost) >= 100000) : indexed;
+  const table = document.getElementById('reRepairTable');
+  if(!table) return;
+  table.innerHTML = '<tr><th>実施日</th><th>修繕内容</th><th>費用（円）</th><th>業者</th><th>備考</th><th></th></tr>' +
+    shown.map((r)=>`<tr>
+      <td>${r.date||'―'}</td><td>${r.content}</td><td>${r.cost ? Number(r.cost).toLocaleString()+'円' : '―'}</td><td>${r.vendor||'―'}</td><td>${r.note||'―'}</td>
+      <td><button class="delBtn" onclick="deleteRERepairItem('${name}', ${r._idx})">削除</button></td>
+    </tr>`).join('');
+  if(shown.length===0) table.innerHTML += '<tr><td colspan="6" class="empty">' + (filterOn ? '10万円以上の履歴はありません。' : '登録された履歴はありません。') + '</td></tr>';
+}
+async function addRERepairItem(name){
+  const date = document.getElementById('reRepairDate-'+name).value;
+  const content = document.getElementById('reRepairContent-'+name).value.trim();
+  if(!content){ alert('修繕内容を入力してください。'); return; }
+  const cost = document.getElementById('reRepairCost-'+name).value;
+  const vendor = document.getElementById('reRepairVendor-'+name).value.trim();
+  const note = document.getElementById('reRepairNote-'+name).value.trim();
+  const items = await getRERepairItems(name);
+  items.push({date, content, cost, vendor, note});
+  await window.storage.set('re_repair:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRERepairHistory(name);
+}
+async function deleteRERepairItem(name, idx){
+  const items = await getRERepairItems(name);
+  items.splice(idx,1);
+  await window.storage.set('re_repair:' + name, JSON.stringify({items, editedAt:nowStr()}), true);
+  loadRERepairHistory(name);
+}
+async function exportRERepairToExcel(name){
+  if(typeof XLSX === 'undefined'){ alert('Excel出力機能の読み込みに失敗しました。通信環境をご確認のうえ再度お試しください。'); return; }
+  const items = await getRERepairItems(name);
+  doExportRepairExcel(name, items);
+}
+
+
+/* ===================== 職員・作業員名簿 ===================== */
+async function selectRoster(){
+  currentRefresh = () => selectRoster();
+  clearNavActive();
+  document.getElementById('nav-roster').classList.add('active');
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="card">
+      <h2>職員・作業員共通名簿管理</h2>
+      <table id="rosterTable">
+        <tr><th>氏名</th><th>区分</th><th>配属先</th><th>連絡先</th><th>備考</th><th></th></tr>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="newName" placeholder="氏名">
+        <select id="newType"><option value="職員">職員</option><option value="作業員">作業員</option></select>
+        <input type="text" id="newWarehouse" placeholder="配属（中央倉庫/不動産等）">
+        <input type="text" id="newContact" placeholder="連絡先電話番号">
+        <input type="text" id="newNote" placeholder="保有資格・備考">
+        <button class="addBtn" onclick="addRosterMember()">名簿追加</button>
+      </div>
+    </div>`;
+  loadRoster();
+}
+async function loadRoster(){
+  let obj = {members:[]};
+  try{ const result = await window.storage.get('roster', true); if(result && result.value) obj = JSON.parse(result.value); }catch(e){}
+  const table = document.getElementById('rosterTable');
+  table.innerHTML = '<tr><th>氏名</th><th>区分</th><th>配属先</th><th>連絡先</th><th>備考</th><th></th></tr>' +
+    (obj.members || []).map((m,i)=>`<tr>
+      <td><b>${m.name}</b></td><td>${m.type}</td><td>${m.warehouse}</td><td>${m.contact||'―'}</td><td>${m.note||'―'}</td>
+      <td><button class="delBtn" onclick="deleteRosterMember(${i})">削除</button></td>
+    </tr>`).join('');
+}
+async function addRosterMember(){
+  const name = document.getElementById('newName').value.trim();
+  if(!name){ alert('氏名を登録してください。'); return; }
+  const type = document.getElementById('newType').value;
+  const warehouse = document.getElementById('newWarehouse').value.trim();
+  const contact = document.getElementById('newContact').value.trim();
+  const note = document.getElementById('newNote').value.trim();
+  
+  let obj = {members:[]};
+  try{ const result = await window.storage.get('roster', true); if(result && result.value) obj = JSON.parse(result.value); }catch(e){}
+  obj.members.push({name, type, warehouse, contact, note});
+  await window.storage.set('roster', JSON.stringify({members:obj.members, editedAt:nowStr()}), true);
+  loadRoster();
+}
+async function deleteRosterMember(idx){
+  let result = await window.storage.get('roster', true);
+  let obj = JSON.parse(result.value);
+  obj.members.splice(idx,1);
+  await window.storage.set('roster', JSON.stringify({members:obj.members, editedAt:nowStr()}), true);
+  loadRoster();
+}
+
+/* ===================== インフラ業者名簿 ===================== */
+const vendorCategories = ["電気設備", "水道設備", "消防設備", "エレベーター", "空調設備", "防水・外壁", "造園・清掃", "警備・防犯", "建築・内装", "その他"];
+async function selectVendorRoster(){
+  currentRefresh = () => selectVendorRoster();
+  clearNavActive();
+  document.getElementById('nav-vendor').classList.add('active');
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="card">
+      <h2>インフラ業者名簿管理</h2>
+      <table id="vendorTable">
+        <tr><th>業者名</th><th>業種</th><th>担当者</th><th>連絡先</th><th>対応エリア/施設</th><th>備考</th><th></th></tr>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="text" id="vendorName" placeholder="業者名" style="width:160px;">
+        <select id="vendorCategory">${vendorCategories.map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+        <input type="text" id="vendorContactPerson" placeholder="担当者名" style="width:120px;">
+        <input type="text" id="vendorContact" placeholder="連絡先電話番号" style="width:140px;">
+        <input type="text" id="vendorArea" placeholder="対応エリア・対象施設" style="width:160px;">
+        <input type="text" id="vendorNote" placeholder="備考（契約内容・対応時間等）" style="width:200px;">
+        <button class="addBtn" onclick="addVendorMember()">名簿追加</button>
+      </div>
+    </div>`;
+  loadVendorRoster();
+}
+async function getVendorMembers(){
+  let obj = {members:[]};
+  try{ const result = await window.storage.get('vendor_roster', true); if(result && result.value) obj = JSON.parse(result.value); }catch(e){}
+  return obj.members || [];
+}
+async function loadVendorRoster(){
+  const members = await getVendorMembers();
+  const table = document.getElementById('vendorTable');
+  if(!table) return;
+  table.innerHTML = '<tr><th>業者名</th><th>業種</th><th>担当者</th><th>連絡先</th><th>対応エリア/施設</th><th>備考</th><th></th></tr>' +
+    members.map((v,i)=>`<tr>
+      <td><b>${v.name}</b></td><td>${v.category||'―'}</td><td>${v.contactPerson||'―'}</td><td>${v.contact||'―'}</td><td>${v.area||'―'}</td><td>${v.note||'―'}</td>
+      <td><button class="delBtn" onclick="deleteVendorMember(${i})">削除</button></td>
+    </tr>`).join('');
+  if(members.length===0) table.innerHTML += '<tr><td colspan="7" class="empty">登録された業者はありません。</td></tr>';
+}
+async function addVendorMember(){
+  const name = document.getElementById('vendorName').value.trim();
+  if(!name){ alert('業者名を入力してください。'); return; }
+  const category = document.getElementById('vendorCategory').value;
+  const contactPerson = document.getElementById('vendorContactPerson').value.trim();
+  const contact = document.getElementById('vendorContact').value.trim();
+  const area = document.getElementById('vendorArea').value.trim();
+  const note = document.getElementById('vendorNote').value.trim();
+  const members = await getVendorMembers();
+  members.push({name, category, contactPerson, contact, area, note});
+  await window.storage.set('vendor_roster', JSON.stringify({members, editedAt:nowStr()}), true);
+  loadVendorRoster();
+  document.getElementById('vendorName').value=''; document.getElementById('vendorContactPerson').value=''; document.getElementById('vendorContact').value=''; document.getElementById('vendorArea').value=''; document.getElementById('vendorNote').value='';
+}
+async function deleteVendorMember(idx){
+  const members = await getVendorMembers();
+  members.splice(idx,1);
+  await window.storage.set('vendor_roster', JSON.stringify({members, editedAt:nowStr()}), true);
+  loadVendorRoster();
+}
+
+
+/* ===================== チャート描画ロジック ===================== */
+const TSUBO = 3.30578; 
+function drawOccupancy(floors){
+  const valid = floors.filter(f=>f.area!=null && f.area!=='' && !isNaN(f.area));
+  if(valid.length===0){
+    document.getElementById('occupancyWrap').innerHTML = '<div class="empty">床面積が未設定のためグラフをスキップします。</div>';
+    return;
+  }
+  const rows = valid.map(f=>{
+    const totalTsubo = Number(f.area) / TSUBO;
+    let used = (f.keiyakuTsubo!=null && f.keiyakuTsubo!=='' && !isNaN(f.keiyakuTsubo)) ? Number(f.keiyakuTsubo) : 0;
+    if(used > totalTsubo) used = totalTsubo; 
+    return {floor:f.floor, totalTsubo, used, vacant:Math.max(totalTsubo - used, 0)};
+  });
+
+  const W = 700, barH = 30, gap = 18, M = {top:20, left:80, right:200, bottom:20};
+  const maxTotal = Math.max(...rows.map(r=>r.totalTsubo));
+  const plotW = W - M.left - M.right;
+  const H = M.top + rows.length*(barH+gap) + M.bottom;
+
+  let bars = '';
+  rows.forEach((r,i)=>{
+    const y = M.top + i*(barH+gap);
+    const usedW = (r.used/maxTotal)*plotW;
+    const vacantW = (r.vacant/maxTotal)*plotW;
+    bars += `<text class="axisLabel" x="${M.left-10}" y="${y+barH/2+4}" text-anchor="end">${r.floor}</text>`;
+    bars += `<rect x="${M.left}" y="${y}" width="${usedW}" height="${barH}" fill="#3a6ea5" rx="3"/>`;
+    bars += `<rect x="${M.left+usedW}" y="${y}" width="${vacantW}" height="${barH}" fill="#dfe3ea" rx="3"/>`;
+    bars += `<text class="axisLabel" x="${M.left+usedW+vacantW+10}" y="${y+barH/2+4}">使用:${r.used.toFixed(1)}坪 / 空:${r.vacant.toFixed(1)}坪</text>`;
+  });
+  document.getElementById('occupancyWrap').innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bars}</svg>`;
+}
+</script>
+</body>
+</html>
